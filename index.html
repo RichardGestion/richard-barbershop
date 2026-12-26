@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Richard barbershop — Reservas</title>
+  <style>
+    :root {
+      --bg-outer: #d7be82;
+      --bg-card: #f6f7f5;
+      --bg-sage: #b9cfbb;
+      --bg-sage-soft: #e2eee3;
+      --ink: #172536;
+      --ink-muted: #516070;
+      --accent-green: #258d57;
+      --accent-green-dark: #1d7145;
+      --danger: #a62e3c;
+      --danger-soft: #f9e6e8;
+      --border: #cfd8d1;
+      --white: #ffffff;
+      --shadow: 0 18px 40px rgba(23, 37, 54, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(165deg, #c6d7c4 0%, var(--bg-outer) 100%);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .phone-frame {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg-card);
+      border: 3px solid var(--ink);
+      border-radius: 30px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      min-height: 690px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      background: var(--ink);
+      color: var(--white);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .avatar-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #e6c66f;
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .topbar-text h1 {
+      font-size: 1rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .topbar-text p {
+      font-size: 0.75rem;
+      color: #cbd5df;
+      margin-top: 2px;
+    }
+
+    .panel-link {
+      font-size: 0.72rem;
+      color: #e6c66f;
+      text-decoration: none;
+      font-weight: 700;
+      border: 1px solid rgba(230, 198, 111, 0.5);
+      padding: 6px 9px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .step-screen {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+    }
+
+    .step-screen.active {
+      display: flex;
+    }
+
+    .chat-body {
+      padding: 18px 16px;
+      background: #e9efe9;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .bubble-user {
+      align-self: flex-end;
+      background: var(--accent-green);
+      color: var(--white);
+      padding: 9px 15px;
+      border-radius: 16px 16px 4px 16px;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .welcome-card {
+      background: var(--white);
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 14px rgba(23, 37, 54, 0.06);
+    }
+
+    .welcome-banner {
+      background: #b9c5d3;
+      padding: 18px 16px 14px;
+      text-align: center;
+    }
+
+    .welcome-banner .shop-title {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+    }
+
+    .welcome-content {
+      padding: 16px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: var(--ink);
+    }
+
+    .price-line {
+      margin-top: 8px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .schedule-line {
+      margin-top: 6px;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    .card-action {
+      border-top: 1px solid #e4ebe5;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    button {
+      font-family: inherit;
+      touch-action: manipulation;
+      user-select: none;
+    }
+
+    .link-btn {
+      background: var(--accent-green);
+      border: none;
+      border-radius: 10px;
+      color: var(--white);
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      width: 100%;
+      padding: 12px 0;
+    }
+
+    .link-btn:active,
+    .link-btn:hover {
+      background: var(--accent-green-dark);
+    }
+
+    .cancel-entry-btn {
+      background: var(--danger-soft);
+      border: 1px solid #e3b9be;
+      border-radius: 10px;
+      color: var(--danger);
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      width: 100%;
+      padding: 10px 0;
+    }
+
+    .wizard-header {
+      background: var(--bg-sage);
+      padding: 14px 16px 18px;
+    }
+
+    .wizard-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .back-pill {
+      background: var(--white);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 11px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .step-count {
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 0.82rem;
+    }
+
+    .hero-title {
+      font-size: 1.7rem;
+      font-weight: 900;
+      line-height: 1.1;
+      color: var(--ink);
+    }
+
+    .hero-sub {
+      font-size: 0.84rem;
+      color: #2c3e4c;
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    .next-free-pill {
+      display: inline-block;
+      margin-top: 9px;
+      background: var(--white);
+      border: 1.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 5px 11px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .wizard-body {
+      padding: 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: var(--bg-card);
+    }
+
+    .section-label {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .section-hint {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .option-card {
+      width: 100%;
+      background: var(--bg-sage-soft);
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      color: var(--ink);
+    }
+
+    .option-title {
+      font-weight: 800;
+      font-size: 0.96rem;
+    }
+
+    .option-meta {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .option-price {
+      font-weight: 900;
+      font-size: 1rem;
+    }
+
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .day-btn {
+      background: #ebefec;
+      border: 1.5px solid transparent;
+      border-radius: 9px;
+      padding: 8px 4px;
+      text-align: center;
+      cursor: pointer;
+      color: var(--ink);
+    }
+
+    .day-btn .day-name {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--ink-muted);
+      font-weight: 700;
+    }
+
+    .day-btn .day-num {
+      display: block;
+      font-size: 0.94rem;
+      font-weight: 900;
+      margin-top: 2px;
+    }
+
+    .day-btn .day-tag {
+      display: block;
+      font-size: 0.62rem;
+      margin-top: 2px;
+      color: var(--danger);
+      font-weight: 700;
+    }
+
+    .day-btn.selected {
+      background: #c5dec8;
+      border-color: var(--ink);
+    }
+
+    .day-btn:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+      background: #e2e4e3;
+    }
+
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .slot-btn {
+      background: #d8e5da;
+      border: 1.5px solid transparent;
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+      cursor: pointer;
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 0.86rem;
+    }
+
+    .slot-btn span {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .slot-btn.selected {
+      background: #b9d5bd;
+      border-color: var(--ink);
+    }
+
+    .slot-btn:disabled {
+      background: #e6e8e7;
+      color: #7c8791;
+      cursor: not-allowed;
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+      color: var(--ink);
+    }
+
+    .field-group input {
+      width: 100%;
+      padding: 10px 11px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      font-size: 0.92rem;
+      background: var(--white);
+      color: var(--ink);
+    }
+
+    .error-msg {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #e3b9be;
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: none;
+    }
+
+    .error-msg.visible {
+      display: block;
+    }
+
+    .primary-btn {
+      margin-top: auto;
+      width: 100%;
+      background: var(--accent-green);
+      color: var(--white);
+      border: none;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.96rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .danger-btn {
+      width: 100%;
+      background: var(--danger);
+      color: var(--white);
+      border: none;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.94rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .danger-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .secondary-btn {
+      width: 100%;
+      background: var(--white);
+      color: var(--ink);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .confirm-card {
+      background: var(--white);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      padding: 15px;
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
+
+    .booking-item {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 0.84rem;
+      line-height: 1.45;
+      margin-bottom: 8px;
+    }
+
+    @keyframes blink-arrow {
+      0%, 100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      50% {
+        opacity: 0.25;
+        transform: translateY(6px);
+      }
+    }
+
+    .arrow-down-blink {
+      display: block;
+      margin-top: auto;
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--accent-green);
+      animation: blink-arrow 0.9s infinite ease-in-out;
+    }
+
+    .helper-note {
+
+      font-size: 0.77rem;
+      color: var(--ink-muted);
+      line-height: 1.4;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <main class="phone-frame">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="avatar-badge">RB</div>
+        <div class="topbar-text">
+          <h1>Richard barbershop</h1>
+          <p id="topbar-schedule-text">Lun–Sáb 12:00 pm a 8:00 pm · Dom libre</p>
+        </div>
+      </div>
+      <a class="panel-link" href="admin-v2.html">Panel barbero</a>
+    </header>
+
+    <section id="step-welcome" class="step-screen active">
+      <div class="chat-body">
+        <div class="bubble-user">Hola</div>
+        <article class="welcome-card">
+          <div class="welcome-banner">
+            <div class="shop-title" id="banner-shop-name">Richard barbershop</div>
+            <img id="banner-barber-photo" alt="Foto del barbero" style="display:none;width:88px;height:88px;border-radius:50%;object-fit:cover;margin:8px auto 0;border:4px solid #a62e3c;" />
+            <svg id="banner-default-svg" width="88" height="88" viewBox="0 0 96 96" aria-hidden="true" style="margin-top:8px;">
+              <circle cx="48" cy="48" r="42" fill="#f7f4eb" stroke="#a62e3c" stroke-width="5" />
+              <circle cx="48" cy="48" r="36" fill="none" stroke="#e4b644" stroke-width="4" />
+              <circle cx="48" cy="44" r="16" fill="#9c6340" />
+              <path d="M31 41c2-12 32-12 34 0-3-4-9-6-17-6s-14 2-17 6z" fill="#2c221e" />
+              <path d="M35 49c3 9 23 9 26 0-2 11-24 11-26 0z" fill="#2c221e" />
+              <path d="M26 78c4-14 40-14 44 0" fill="#1e3552" />
+              <rect x="42" y="64" width="12" height="14" rx="3" fill="#f0c84b" />
+            </svg>
+          </div>
+          <div class="welcome-content">
+            <p>¡Hola! Gracias por escribir a <strong>Richard barbershop</strong>.</p>
+            <p class="price-line">Sesión de 1 hora · Desde 8$</p>
+            <p class="schedule-line" id="horizon-info"></p>
+          </div>
+          <div class="card-action">
+            <button type="button" class="link-btn" id="btn-start-reserve">Reservar</button>
+            <button type="button" class="cancel-entry-btn" id="btn-open-cancel">Cancelar cita (24 o 48 h antes)</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="step-1" class="step-screen">
+      <div class="wizard-header">
+        <div class="wizard-nav">
+          <button type="button" class="back-pill" data-goto="step-welcome">← Inicio</button>
+          <span class="step-count">1 de 3</span>
+        </div>
+        <div class="hero-title" id="services-header-title">Servicios</div>
+        <div class="hero-sub">Atención con Richard · Bloques de 1 hora</div>
+      </div>
+      <div class="wizard-body">
+        <div class="section-label">¿Qué servicio deseas?</div>
+        <div id="services-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+        <span class="arrow-down-blink" aria-hidden="true">⬇</span>
+        <button type="button" class="primary-btn" id="btn-to-calendar" data-goto="step-3" style="margin-top:0;">Elegir día y hora</button>
+      </div>
+    </section>
+
+    <section id="step-3" class="step-screen">
+      <div class="wizard-header">
+        <div class="wizard-nav">
+          <button type="button" class="back-pill" data-goto="step-1">← Volver</button>
+          <span class="step-count">2 de 3</span>
+        </div>
+        <div class="hero-sub" id="selected-date-label">Selecciona una fecha</div>
+        <div class="next-free-pill" id="first-free-label">Horario: 12:00 pm a 8:00 pm</div>
+      </div>
+      <div class="wizard-body">
+        <div>
+          <div class="section-label">Próximos 7 días</div>
+          <div class="section-hint">Máximo 1 semana de anticipación. Domingos libres.</div>
+        </div>
+        <div class="days-grid" id="days-grid"></div>
+
+        <div>
+          <div class="section-label">¿A qué hora?</div>
+          <div class="section-hint">Bloques de 1 hora (sin cruce de citas)</div>
+        </div>
+        <div class="slots-grid" id="slots-grid"></div>
+
+        <div class="field-group">
+          <label for="client-name">Tu nombre completo</label>
+          <input type="text" id="client-name" placeholder="Ej: Carlos Pérez" maxlength="60" />
+        </div>
+        <div class="field-group">
+          <label for="client-phone">Tu número de WhatsApp</label>
+          <input type="tel" id="client-phone" placeholder="Ej: 04141234567" maxlength="20" />
+        </div>
+        <div class="error-msg" id="booking-error"></div>
+        <button type="button" class="primary-btn" id="btn-confirm-booking">Confirmar reserva</button>
+      </div>
+    </section>
+
+    <section id="step-4" class="step-screen">
+      <div class="wizard-header">
+        <div class="wizard-nav">
+          <button type="button" class="back-pill" data-goto="step-3">← Cambiar hora</button>
+          <span class="step-count">3 de 3</span>
+        </div>
+        <div class="hero-title">Cita registrada</div>
+        <div class="hero-sub">Envía la confirmación al barbero</div>
+      </div>
+      <div class="wizard-body">
+        <article class="confirm-card" id="summary-lines"></article>
+        <p class="helper-note">El turno queda guardado en este navegador y conectado con <strong>admin-v2.html</strong>. Pulsa abajo para enviarlo por WhatsApp al <strong>04242996911</strong>.</p>
+        <a id="wa-send-link" class="primary-btn" href="#" target="_blank" rel="noopener noreferrer">Enviar reserva por WhatsApp</a>
+        <button type="button" class="secondary-btn" data-goto="step-welcome">Volver al inicio</button>
+      </div>
+    </section>
+
+    <section id="step-cancel" class="step-screen">
+      <div class="wizard-header">
+        <div class="wizard-nav">
+          <button type="button" class="back-pill" data-goto="step-welcome">← Inicio</button>
+          <span class="step-count">Cancelación</span>
+        </div>
+        <div class="hero-title">Cancelar cita</div>
+        <div class="hero-sub">Permitido con 24 o 48 horas de anticipación</div>
+      </div>
+      <div class="wizard-body">
+        <div class="field-group">
+          <label for="cancel-phone">Busca tu cita con tu número de teléfono</label>
+          <input type="tel" id="cancel-phone" placeholder="Ej: 04141234567" maxlength="20" />
+        </div>
+        <button type="button" class="secondary-btn" id="btn-search-cancel">Buscar reservas activas</button>
+        <div class="error-msg" id="cancel-error"></div>
+        <div id="cancel-results"></div>
+        <a id="wa-cancel-link" class="danger-btn" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">Avisar cancelación por WhatsApp</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var SB_URL = "https://hqcrwsvwshzwlanqhorx.supabase.co";
+      var SB_KEY = "sb_publishable_vP-hcRojNoL1wixDbb4xqQ_PxjfjIeb";
+      var SYNC_KEYS = new Array(
+        "richard_barbershop_data_v2",
+        "richard_barbershop_profile_v1",
+        "richard_barbershop_services_v1",
+        "richard_barbershop_schedule_v1"
+      );
+      var nativeSetItem = window.localStorage.setItem.bind(window.localStorage);
+
+      function sbHeaders(extra) {
+        var h = {
+          "apikey": SB_KEY,
+          "Authorization": "Bearer " + SB_KEY,
+          "Content-Type": "application/json"
+        };
+        if (extra) {
+          for (var k in extra) {
+            if (Object.prototype.hasOwnProperty.call(extra, k)) {
+              h[k] = extra[k];
+            }
+          }
+        }
+        return h;
+      }
+
+      function pushKeyToCloud(key, rawValue) {
+        if (SYNC_KEYS.indexOf(key) === -1) return;
+        var parsedVal = rawValue;
+        try {
+          parsedVal = JSON.parse(rawValue);
+        } catch (err) {
+          parsedVal = rawValue;
+        }
+        fetch(SB_URL + "/rest/v1/barber_sync?on_conflict=key", {
+          method: "POST",
+          headers: sbHeaders({ "Prefer": "resolution=merge-duplicates,return=minimal" }),
+          body: JSON.stringify({
+            key: key,
+            value: parsedVal,
+            updated_at: new Date().toISOString()
+          })
+        }).catch(function () {
+          return;
+        });
+      }
+
+      window.localStorage.setItem = function (key, value) {
+        nativeSetItem(key, value);
+        pushKeyToCloud(key, value);
+      };
+
+      if (window.sessionStorage.getItem("sb_synced_once") !== "1") {
+        fetch(SB_URL + "/rest/v1/barber_sync?select=key,value", {
+          method: "GET",
+          headers: sbHeaders()
+        })
+          .then(function (res) {
+            return res.ok ? res.json() : null;
+          })
+          .then(function (rows) {
+            window.sessionStorage.setItem("sb_synced_once", "1");
+            if (!rows || !rows.length) return;
+            var changed = false;
+            for (var i = 0; i < rows.length; i++) {
+              var item = rows[i];
+              if (item && SYNC_KEYS.indexOf(item.key) !== -1) {
+                var asText = typeof item.value === "string" ? item.value : JSON.stringify(item.value);
+                if (window.localStorage.getItem(item.key) !== asText) {
+                  nativeSetItem(item.key, asText);
+                  changed = true;
+                }
+              }
+            }
+            if (changed) {
+              window.location.reload();
+            }
+          })
+          .catch(function () {
+            window.sessionStorage.setItem("sb_synced_once", "1");
+          });
+      } else {
+        window.sessionStorage.removeItem("sb_synced_once");
+      }
+      var STORAGE_KEY = "richard_barbershop_data_v2";
+      var WA_PHONE_INTL = "584242996911";
+      var SHOP_NAME = "Richard barbershop";
+      var START_DATE_STR = "2026-12-26";
+      var END_DATE_STR = "2036-12-26";
+      var SCHEDULE_KEY = "richard_barbershop_schedule_v1";
+      var DEFAULT_WEEK_CFG = {
+        workDays: new Array(1, 2, 3, 4, 5, 6),
+        startHour: 12,
+        endHour: 20
+      };
+
+      function loadScheduleConfig() {
+        try {
+          var raw = window.localStorage.getItem(SCHEDULE_KEY);
+          if (!raw) {
+            return {
+              currentWeek: {
+                workDays: DEFAULT_WEEK_CFG.workDays.slice(),
+                startHour: DEFAULT_WEEK_CFG.startHour,
+                endHour: DEFAULT_WEEK_CFG.endHour
+              },
+              nextWeek: {
+                workDays: DEFAULT_WEEK_CFG.workDays.slice(),
+                startHour: DEFAULT_WEEK_CFG.startHour,
+                endHour: DEFAULT_WEEK_CFG.endHour
+              }
+            };
+          }
+          var parsed = JSON.parse(raw);
+          return {
+            currentWeek: parsed.currentWeek || DEFAULT_WEEK_CFG,
+            nextWeek: parsed.nextWeek || DEFAULT_WEEK_CFG
+          };
+        } catch (err) {
+          return { currentWeek: DEFAULT_WEEK_CFG, nextWeek: DEFAULT_WEEK_CFG };
+        }
+      }
+
+      function formatHour12(hour24) {
+        var h = Number(hour24);
+        if (h === 0 || h === 24) return "12:00 am";
+        if (h === 12) return "12:00 pm";
+        if (h > 12) return (h - 12) + ":00 pm";
+        return h + ":00 am";
+      }
+
+      function buildOneHourSlots(startHour, endHour) {
+        var list = [];
+        var s = Number(startHour);
+        var e = Number(endHour);
+        for (var h = s; h < e; h++) {
+          list.push({
+            id: pad(h) + ":00",
+            label: formatHour12(h),
+            endLabel: formatHour12(h + 1),
+            hour: h
+          });
+        }
+        return list;
+      }
+
+      function getWeekCfgForDate(dateKey) {
+        var cfg = loadScheduleConfig();
+        var today = new Date();
+        today.setHours(0, 0, 0, 0);
+        var target = parseDateKey(dateKey);
+        var diffDays = Math.round((target.getTime() - today.getTime()) / 86400000);
+        return diffDays >= 7 ? cfg.nextWeek : cfg.currentWeek;
+      }
+
+      function getSlotsForDate(dateKey) {
+        var weekCfg = getWeekCfgForDate(dateKey);
+        return buildOneHourSlots(weekCfg.startHour, weekCfg.endHour);
+      }
+
+      var TIME_SLOTS = buildOneHourSlots(12, 20);
+      var SHORT_DAYS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+      var FULL_DAYS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+      var MONTHS = [
+        "enero", "febrero", "marzo", "abril", "mayo", "junio",
+        "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"
+      ];
+
+      var SERVICES_KEY = "richard_barbershop_services_v1";
+      var DEFAULT_SERVICES = [
+        { id: "srv-corte", name: "Corte de pelo", price: 8 }
+      ];
+      var selectedService = DEFAULT_SERVICES[0];
+      var selectedDateKey = "";
+      var selectedSlotId = "";
+
+      function loadServices() {
+        try {
+          var raw = window.localStorage.getItem(SERVICES_KEY);
+          if (!raw) return DEFAULT_SERVICES.slice();
+          var parsed = JSON.parse(raw);
+          return Array.isArray(parsed) && parsed.length > 0 ? parsed : DEFAULT_SERVICES.slice();
+        } catch (err) {
+          return DEFAULT_SERVICES.slice();
+        }
+      }
+
+      function renderServices() {
+        var list = loadServices();
+        var container = document.getElementById("services-list");
+        if (!container) return;
+        container.innerHTML = "";
+
+        var stillExists = false;
+        for (var i = 0; i < list.length; i++) {
+          if (selectedService && list[i].id === selectedService.id) {
+            selectedService = list[i];
+            stillExists = true;
+          }
+        }
+        if (!stillExists) {
+          selectedService = list[0];
+        }
+
+        for (var j = 0; j < list.length; j++) {
+          (function (srv) {
+            var isSelected = selectedService && srv.id === selectedService.id;
+            var card = document.createElement("button");
+            card.type = "button";
+            card.className = "option-card";
+            card.style.cursor = "pointer";
+            card.style.borderWidth = isSelected ? "2.5px" : "1px";
+            card.style.borderColor = isSelected ? "#172536" : "#b8c7bb";
+            card.style.background = isSelected ? "#258d57" : "var(--bg-sage-soft)";
+            card.style.color = isSelected ? "#ffffff" : "var(--ink)";
+            card.style.boxShadow = isSelected ? "0 6px 14px rgba(37, 141, 87, 0.35)" : "none";
+            var metaColor = isSelected ? "#e4f5ec" : "var(--ink-muted)";
+            card.innerHTML =
+              '<div>' +
+                '<div class="option-title">' + (isSelected ? "✓ " : "") + String(srv.name).replace(/[<>]/g, "") + "</div>" +
+                '<div class="option-meta" style="color:' + metaColor + ';">Sesión de 1 hora</div>' +
+              "</div>" +
+              '<span class="option-price">' + srv.price + "$</span>";
+            card.addEventListener("click", function () {
+              selectedService = srv;
+              renderServices();
+            });
+            container.appendChild(card);
+          })(list[j]);
+        }
+      }
+
+      function loadStore() {
+        var fallback = { blockedDates: [], bookings: [] };
+        try {
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return fallback;
+          var parsed = JSON.parse(raw);
+          return {
+            blockedDates: Array.isArray(parsed.blockedDates) ? parsed.blockedDates : [],
+            bookings: Array.isArray(parsed.bookings) ? parsed.bookings : []
+          };
+        } catch (err) {
+          return fallback;
+        }
+      }
+
+      function saveStore(data) {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (err) {
+          return;
+        }
+      }
+
+      function pad(num) {
+        return num < 10 ? "0" + num : String(num);
+      }
+
+      function toDateKey(d) {
+        return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+      }
+
+      function parseDateKey(key) {
+        var parts = key.split("-");
+        return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]), 0, 0, 0, 0);
+      }
+
+      function formatLongDate(key) {
+        var d = parseDateKey(key);
+        return FULL_DAYS[d.getDay()] + " " + d.getDate() + " de " + MONTHS[d.getMonth()] + " de " + d.getFullYear();
+      }
+
+      function normalizePhone(phone) {
+        return String(phone || "").replace(/\D/g, "");
+      }
+
+      function getSlotObj(slotId, dateKey) {
+        var slots = dateKey ? getSlotsForDate(dateKey) : buildOneHourSlots(0, 24);
+        for (var i = 0; i < slots.length; i++) {
+          if (slots[i].id === slotId) return slots[i];
+        }
+        var hourNum = parseInt(String(slotId || "12").split(":")[0], 10);
+        if (isNaN(hourNum)) return null;
+        return {
+          id: slotId,
+          label: formatHour12(hourNum),
+          endLabel: formatHour12(hourNum + 1),
+          hour: hourNum
+        };
+      }
+
+      function isDayOffByConfig(dateKey) {
+        var weekCfg = getWeekCfgForDate(dateKey);
+        var dayNum = parseDateKey(dateKey).getDay();
+        return weekCfg.workDays.indexOf(dayNum) === -1;
+      }
+
+      function isSlotTaken(store, dateKey, slotId) {
+        for (var i = 0; i < store.bookings.length; i++) {
+          var b = store.bookings[i];
+          if (b.status === "activa" && b.dateKey === dateKey && b.slotId === slotId) {
+            return true;
+          }
+        }
+        return false;
+      }
+
+      function isDateIn10YearRange(dateKey) {
+        return dateKey >= START_DATE_STR && dateKey <= END_DATE_STR;
+      }
+
+      function getNextSevenDays() {
+        var list = [];
+        var today = new Date();
+        today.setHours(0, 0, 0, 0);
+        for (var i = 0; i < 7; i++) {
+          var d = new Date(today.getTime());
+          d.setDate(today.getDate() + i);
+          list.push(d);
+        }
+        return list;
+      }
+
+      function goToStep(stepId) {
+        var screens = document.querySelectorAll(".step-screen");
+        for (var i = 0; i < screens.length; i++) {
+          screens[i].classList.remove("active");
+        }
+        var target = document.getElementById(stepId);
+        if (target) {
+          target.classList.add("active");
+        }
+        if (stepId === "step-1") {
+          renderServices();
+        }
+        if (stepId === "step-3") {
+          renderCalendar();
+        }
+      }
+
+      function renderCalendar() {
+        var store = loadStore();
+        var daysGrid = document.getElementById("days-grid");
+        daysGrid.innerHTML = "";
+        var days = getNextSevenDays();
+        var firstAvailableKey = "";
+
+        for (var i = 0; i < days.length; i++) {
+          (function (d, index) {
+            var key = toDateKey(d);
+            var isSunday = isDayOffByConfig(key);
+            var isBlocked = store.blockedDates.indexOf(key) !== -1;
+            var inRange = isDateIn10YearRange(key);
+            var disabled = isSunday || isBlocked || !inRange;
+
+            if (!disabled && !firstAvailableKey) {
+              firstAvailableKey = key;
+            }
+
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "day-btn";
+            btn.disabled = disabled;
+
+            var top = index === 0 ? "Hoy" : (index === 1 ? "Mañana" : SHORT_DAYS[d.getDay()]);
+            var tag = isSunday ? "Libre" : (isBlocked ? "Bloq." : "");
+            btn.innerHTML =
+              '<span class="day-name">' + top + "</span>" +
+              '<span class="day-num">' + d.getDate() + "</span>" +
+              (tag ? '<span class="day-tag">' + tag + "</span>" : "");
+
+            if (!disabled) {
+              btn.addEventListener("click", function () {
+                selectedDateKey = key;
+                selectedSlotId = "";
+                renderCalendar();
+              });
+            }
+            daysGrid.appendChild(btn);
+          })(days[i], i);
+        }
+
+        if (!selectedDateKey || store.blockedDates.indexOf(selectedDateKey) !== -1 || isDayOffByConfig(selectedDateKey)) {
+          selectedDateKey = firstAvailableKey;
+        }
+
+        var dayButtons = daysGrid.querySelectorAll(".day-btn");
+        for (var j = 0; j < days.length; j++) {
+          if (toDateKey(days[j]) === selectedDateKey && !dayButtons[j].disabled) {
+            dayButtons[j].classList.add("selected");
+          }
+        }
+
+        document.getElementById("selected-date-label").textContent = selectedDateKey
+          ? formatLongDate(selectedDateKey)
+          : "No hay días disponibles esta semana";
+
+        renderSlots(store);
+      }
+
+      function renderSlots(store) {
+        var grid = document.getElementById("slots-grid");
+        grid.innerHTML = "";
+        if (!selectedDateKey) {
+          document.getElementById("first-free-label").textContent = "Sin turnos libres";
+          return;
+        }
+
+        var now = new Date();
+        var todayKey = toDateKey(now);
+        var firstFreeLabel = "";
+
+        var daySlots = getSlotsForDate(selectedDateKey);
+        for (var i = 0; i < daySlots.length; i++) {
+          (function (slot) {
+            var taken = isSlotTaken(store, selectedDateKey, slot.id);
+            var passed = selectedDateKey === todayKey && slot.hour <= now.getHours();
+            var disabled = taken || passed;
+
+            if (!disabled && !firstFreeLabel) {
+              firstFreeLabel = slot.label;
+            }
+            if (selectedSlotId === slot.id && disabled) {
+              selectedSlotId = "";
+            }
+            if (!selectedSlotId && !disabled) {
+              selectedSlotId = slot.id;
+            }
+
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "slot-btn" + (selectedSlotId === slot.id && !disabled ? " selected" : "");
+            btn.disabled = disabled;
+            btn.innerHTML =
+              slot.label +
+              "<span>" + (taken ? "Ocupado" : (passed ? "Hora pasada" : "hasta " + slot.endLabel)) + "</span>";
+
+            if (!disabled) {
+              btn.addEventListener("click", function () {
+                selectedSlotId = slot.id;
+                renderSlots(loadStore());
+              });
+            }
+            grid.appendChild(btn);
+          })(daySlots[i]);
+        }
+
+        document.getElementById("first-free-label").textContent = firstFreeLabel
+          ? "Primera hora libre: " + firstFreeLabel
+          : "Sin horas libres este día";
+      }
+
+      function showError(id, text) {
+        var el = document.getElementById(id);
+        el.textContent = text;
+        el.classList.add("visible");
+      }
+
+      function clearError(id) {
+        var el = document.getElementById(id);
+        el.textContent = "";
+        el.classList.remove("visible");
+      }
+
+      function handleConfirmBooking() {
+        clearError("booking-error");
+        var store = loadStore();
+        var name = document.getElementById("client-name").value.trim();
+        var phone = document.getElementById("client-phone").value.trim();
+        var phoneDigits = normalizePhone(phone);
+
+        if (!selectedDateKey || !selectedSlotId) {
+          showError("booking-error", "Elige un día y una hora libre.");
+          return;
+        }
+        if (store.blockedDates.indexOf(selectedDateKey) !== -1 || isDayOffByConfig(selectedDateKey)) {
+          showError("booking-error", "Esa fecha no está disponible.");
+          renderCalendar();
+          return;
+        }
+        if (isSlotTaken(store, selectedDateKey, selectedSlotId)) {
+          showError("booking-error", "Ese horario ya fue reservado. Elige otro.");
+          renderSlots(store);
+          return;
+        }
+        if (!name) {
+          showError("booking-error", "Escribe tu nombre para registrar la cita.");
+          return;
+        }
+        if (phoneDigits.length < 7) {
+          showError("booking-error", "Escribe un número de WhatsApp válido.");
+          return;
+        }
+
+        var slot = getSlotObj(selectedSlotId, selectedDateKey);
+        var booking = {
+          id: "C-" + Date.now(),
+          name: name,
+          phone: phone,
+          phoneDigits: phoneDigits,
+          dateKey: selectedDateKey,
+          slotId: slot.id,
+          slotRange: slot.label + " a " + slot.endLabel,
+          service: selectedService.name + " (1 hora)",
+          price: selectedService.price + "$",
+          status: "activa",
+          createdAt: new Date().toISOString(),
+          cancelledAt: ""
+        };
+
+        store.bookings.push(booking);
+        saveStore(store);
+
+        var summary = document.getElementById("summary-lines");
+        summary.innerHTML =
+          "<p><strong>Fecha:</strong> " + formatLongDate(booking.dateKey) + "</p>" +
+          "<p><strong>Horario:</strong> " + booking.slotRange + "</p>" +
+          "<p><strong>Servicio:</strong> " + booking.service + " — " + booking.price + "</p>" +
+          "<p><strong>Cliente:</strong> " + booking.name.replace(/[<>]/g, "") + " (" + booking.phone.replace(/[<>]/g, "") + ")</p>";
+
+        var msg = [
+          "Hola, confirmo mi reserva en " + SHOP_NAME + ":",
+          "- Cliente: " + booking.name,
+          "- Teléfono: " + booking.phone,
+          "- Fecha: " + formatLongDate(booking.dateKey),
+          "- Horario: " + booking.slotRange,
+          "- Servicio: " + selectedService.name + " (1 hora)",
+          "- Precio: " + selectedService.price + "$"
+        ].join(String.fromCharCode(10));
+
+
+        document.getElementById("wa-send-link").href =
+          "https://wa.me/" + WA_PHONE_INTL + "?text=" + encodeURIComponent(msg);
+        goToStep("step-4");
+      }
+
+      function handleSearchCancel() {
+        clearError("cancel-error");
+        var results = document.getElementById("cancel-results");
+        var waCancel = document.getElementById("wa-cancel-link");
+        results.innerHTML = "";
+        waCancel.style.display = "none";
+
+        var phoneDigits = normalizePhone(document.getElementById("cancel-phone").value);
+        if (phoneDigits.length < 7) {
+          showError("cancel-error", "Ingresa el número de teléfono con el que reservaste.");
+          return;
+        }
+
+        var store = loadStore();
+        var matches = [];
+        for (var i = 0; i < store.bookings.length; i++) {
+          var b = store.bookings[i];
+          if (b.status === "activa" && b.phoneDigits === phoneDigits) {
+            matches.push(b);
+          }
+        }
+
+        if (matches.length === 0) {
+          showError("cancel-error", "No se encontraron citas activas para ese número en este navegador.");
+          return;
+        }
+
+        var nowMs = Date.now();
+        for (var j = 0; j < matches.length; j++) {
+          (function (item) {
+            var d = parseDateKey(item.dateKey);
+            var slot = getSlotObj(item.slotId, item.dateKey);
+            d.setHours(slot ? slot.hour : 12, 0, 0, 0);
+            var hoursDiff = (d.getTime() - nowMs) / 3600000;
+            var canCancel = hoursDiff >= 24;
+
+            var card = document.createElement("div");
+            card.className = "booking-item";
+            card.innerHTML =
+              "<p><strong>" + formatLongDate(item.dateKey) + "</strong> · " + item.slotRange + "</p>" +
+              "<p>Cliente: " + item.name.replace(/[<>]/g, "") + "</p>" +
+              "<p>Anticipación restante: " + Math.max(0, Math.floor(hoursDiff)) + " horas</p>";
+
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "danger-btn";
+            btn.style.marginTop = "8px";
+            btn.disabled = !canCancel;
+            btn.textContent = canCancel
+              ? (hoursDiff >= 48 ? "Cancelar cita (48 h o más antes)" : "Cancelar cita (24 h antes)")
+              : "Solo se puede cancelar con 24 o 48 h antes";
+
+            if (canCancel) {
+              btn.addEventListener("click", function () {
+                var current = loadStore();
+                for (var k = 0; k < current.bookings.length; k++) {
+                  if (current.bookings[k].id === item.id) {
+                    current.bookings[k].status = "cancelada";
+                    current.bookings[k].cancelledAt = new Date().toISOString();
+                    current.bookings[k].cancelWindow = hoursDiff >= 48 ? "48 h o más antes" : "24 h antes";
+                  }
+                }
+                saveStore(current);
+
+                var cancelMsg = [
+                  "Hola, cancelo mi cita en " + SHOP_NAME + " (" + (hoursDiff >= 48 ? "48 h o más antes" : "24 h antes") + "):",
+                  "- Cliente: " + item.name,
+                  "- Teléfono: " + item.phone,
+                  "- Fecha liberada: " + formatLongDate(item.dateKey),
+                  "- Horario liberado: " + item.slotRange
+                ].join(String.fromCharCode(10));
+
+
+                waCancel.href = "https://wa.me/" + WA_PHONE_INTL + "?text=" + encodeURIComponent(cancelMsg);
+                waCancel.style.display = "inline-block";
+                card.innerHTML = "<p><strong>Cita cancelada.</strong> Pulsa el botón rojo para avisar al barbero por WhatsApp.</p>";
+              });
+            }
+            card.appendChild(btn);
+            results.appendChild(card);
+          })(matches[j]);
+        }
+      }
+
+      (function applyCustomProfile() {
+        try {
+          var rawProfile = window.localStorage.getItem("richard_barbershop_profile_v1");
+          if (rawProfile) {
+            var prof = JSON.parse(rawProfile);
+            if (prof.shopName) {
+              SHOP_NAME = prof.shopName;
+              document.title = prof.shopName + " — Reservas";
+              var bannerTitle = document.getElementById("banner-shop-name");
+              if (bannerTitle) bannerTitle.textContent = prof.shopName;
+              var topTitle = document.querySelector(".topbar-text h1");
+              if (topTitle) topTitle.textContent = prof.shopName;
+            }
+            if (prof.photoData) {
+              var img = document.getElementById("banner-barber-photo");
+              var svg = document.getElementById("banner-default-svg");
+              if (img && svg) {
+                img.src = prof.photoData;
+                img.style.display = "block";
+                svg.style.display = "none";
+              }
+            }
+          }
+        } catch (err) {
+          return;
+        }
+      })();
+
+      (function applyScheduleSummary() {
+        var cfg = loadScheduleConfig().currentWeek;
+        var names = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+        var activeNames = [];
+        var freeNames = [];
+        for (var d = 0; d < 7; d++) {
+          if (cfg.workDays.indexOf(d) !== -1) {
+            activeNames.push(names[d]);
+          } else {
+            freeNames.push(names[d]);
+          }
+        }
+        var topEl = document.getElementById("topbar-schedule-text");
+        if (topEl) {
+          topEl.textContent =
+            (activeNames.length ? activeNames.join(", ") : "Sin días") +
+            " " + formatHour12(cfg.startHour) + " a " + formatHour12(cfg.endHour) +
+            (freeNames.length ? " · " + freeNames.join(", ") + " libre" : "");
+        }
+      })();
+
+      document.getElementById("horizon-info").textContent =
+        "Agenda activa 10 años (2026–2036). Reservas abiertas hasta 1 semana antes.";
+
+
+      document.getElementById("btn-start-reserve").addEventListener("click", function () {
+        goToStep("step-1");
+      });
+
+      document.getElementById("btn-open-cancel").addEventListener("click", function () {
+        goToStep("step-cancel");
+      });
+
+      var navButtons = document.querySelectorAll("[data-goto]");
+      for (var n = 0; n < navButtons.length; n++) {
+        navButtons[n].addEventListener("click", function () {
+          goToStep(this.getAttribute("data-goto"));
+        });
+      }
+
+      document.getElementById("btn-confirm-booking").addEventListener("click", handleConfirmBooking);
+      document.getElementById("btn-search-cancel").addEventListener("click", handleSearchCancel);
+    })();
+  </script>
+</body>
+</html>
