@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel del Barbero — Richard barbershop</title>
+  <style>
+    :root {
+      --bg: #eef2ee;
+      --card: #ffffff;
+      --ink: #172536;
+      --muted: #516070;
+      --green: #258d57;
+      --danger: #a62e3c;
+      --danger-soft: #f9e6e8;
+      --border: #cfd8d1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    header {
+      background: var(--ink);
+      color: #ffffff;
+      padding: 16px 18px;
+      border-radius: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    header h1 {
+      font-size: 1.15rem;
+      font-weight: 900;
+    }
+
+    header p {
+      font-size: 0.8rem;
+      color: #cbd5df;
+      margin-top: 2px;
+    }
+
+    .header-link {
+      background: #e6c66f;
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 0.84rem;
+      padding: 8px 12px;
+      border-radius: 10px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .stat-value {
+      font-size: 1.65rem;
+      font-weight: 900;
+      margin-top: 4px;
+    }
+
+    .panel-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-card h2 {
+      font-size: 1.02rem;
+      font-weight: 900;
+    }
+
+    .hint {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    input[type="date"],
+    input[type="url"],
+    textarea {
+      flex: 1;
+      min-width: 190px;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 82px;
+    }
+
+    .btn {
+      background: var(--green);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 800;
+      font-size: 0.86rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #e3b9be;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip button {
+      border: none;
+      background: none;
+      color: var(--danger);
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .list-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 0.86rem;
+      line-height: 1.45;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge-cancel {
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-weight: 800;
+      font-size: 0.74rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    @media (max-width: 600px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="auth-gate" style="max-width:420px;margin-top:48px;">
+    <section class="panel-card">
+      <h2 id="auth-title">Acceso al Panel del Barbero</h2>
+      <p class="hint" id="auth-hint">Crea tu clave la primera vez o ingrésala para entrar.</p>
+      <input type="password" id="auth-input" placeholder="Escribe tu clave" style="padding:10px 12px;border:1.5px solid var(--border);border-radius:10px;font-size:0.94rem;" />
+      <p class="hint" id="auth-error" style="color:var(--danger);font-weight:700;display:none;"></p>
+      <button type="button" class="btn" id="auth-submit-btn">Entrar</button>
+      <a class="btn" id="auth-wa-backup" target="_blank" rel="noopener noreferrer" style="display:none;text-align:center;">Guardar clave en mi WhatsApp</a>
+    </section>
+  </div>
+
+  <div class="container" id="admin-main" style="display:none;">
+    <header>
+      <div>
+        <h1>Panel del Barbero — Richard barbershop</h1>
+        <p>Conectado con index-v2.html mediante el almacenamiento local del mismo dominio</p>
+      </div>
+      <a class="header-link" href="index.html">Ir a reservas</a>
+    </header>
+
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Clientes hoy</div>
+        <div class="stat-value" id="stat-day">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Clientes próximos 7 días</div>
+        <div class="stat-value" id="stat-week">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Citas canceladas</div>
+        <div class="stat-value" id="stat-cancelled">0</div>
+      </div>
+    </section>
+
+    <section class="panel-card">
+      <h2>Perfil de la barbería (nombre y foto)</h2>
+      <p class="hint">Se actualiza automáticamente en index.html dentro de este navegador.</p>
+      <div class="row">
+        <input type="text" id="profile-name-input" placeholder="Nombre de la barbería" style="flex:1;min-width:190px;padding:10px 12px;border:1.5px solid var(--border);border-radius:10px;font-size:0.9rem;" />
+        <input type="file" id="profile-photo-input" accept="image/*" style="flex:1;min-width:190px;padding:8px;border:1.5px solid var(--border);border-radius:10px;font-size:0.84rem;" />
+      </div>
+      <div class="row">
+        <button type="button" class="btn" id="btn-save-profile">Guardar perfil</button>
+        <button type="button" class="btn" id="btn-reset-photo" style="background:var(--danger);">Quitar foto</button>
+      </div>
+      <p class="hint" id="profile-status"></p>
+    </section>
+
+    <section class="panel-card">
+      <h2>Clave de acceso al panel</h2>
+      <p class="hint">Cámbiala cuando quieras y pulsa el botón para enviarla a tu propio WhatsApp (04242996911) como respaldo.</p>
+      <div class="row">
+        <input type="password" id="new-pass-input" placeholder="Nueva clave (mínimo 4 caracteres)" style="flex:1;min-width:190px;padding:10px 12px;border:1.5px solid var(--border);border-radius:10px;font-size:0.9rem;" />
+        <button type="button" class="btn" id="btn-change-pass">Actualizar clave</button>
+      </div>
+      <a class="btn" id="change-pass-wa" target="_blank" rel="noopener noreferrer" style="display:none;text-align:center;">Guardar nueva clave en mi WhatsApp</a>
+    </section>
+
+    <section class="panel-card">
+      <h2>Bloquear días no disponibles (2026–2036)</h2>
+
+      <p class="hint">Los domingos ya están libres automáticamente. Agrega aquí cualquier fecha adicional en la que no vayas a atender.</p>
+      <div class="row">
+        <input type="date" id="block-date-input" min="2026-12-26" max="2036-12-26" />
+        <button type="button" class="btn" id="btn-block-date">Bloquear fecha</button>
+      </div>
+      <div class="chip-list" id="blocked-list"></div>
+    </section>
+
+    <section class="panel-card">
+      <h2>Reservas activas y datos de clientes</h2>
+      <div id="active-bookings"></div>
+    </section>
+
+    <section class="panel-card">
+      <h2>Historial de cancelaciones (24 o 48 h antes)</h2>
+      <div id="cancelled-bookings"></div>
+    </section>
+
+    <section class="panel-card">
+      <h2>Directorio y envío promocional por WhatsApp</h2>
+      <p class="hint">WhatsApp no permite envíos masivos automáticos desde un archivo estático; aquí se genera un enlace directo con tu link incrustado para cada cliente guardado en el directorio.</p>
+      <input type="url" id="promo-link" value="https://richardgestion.github.io/" />
+      <textarea id="promo-text">¡Hola! Ya abrimos turnos de la semana en Richard barbershop (Lun–Sáb, 12 pm a 8 pm, sesión de 2 horas por 8$). Reserva aquí:</textarea>
+      <div id="directory-list"></div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      var STORAGE_KEY = "richard_barbershop_data_v2";
+
+      function loadStore() {
+        var fallback = { blockedDates: [], bookings: [] };
+        try {
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return fallback;
+          var parsed = JSON.parse(raw);
+          return {
+            blockedDates: Array.isArray(parsed.blockedDates) ? parsed.blockedDates : [],
+            bookings: Array.isArray(parsed.bookings) ? parsed.bookings : []
+          };
+        } catch (err) {
+          return fallback;
+        }
+      }
+
+      function saveStore(data) {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (err) {
+          return;
+        }
+      }
+
+      function pad(num) {
+        return num < 10 ? "0" + num : String(num);
+      }
+
+      function toDateKey(d) {
+        return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+      }
+
+      function toIntlPhone(digits) {
+        if (!digits) return "";
+        if (digits.indexOf("58") === 0) return digits;
+        if (digits.charAt(0) === "0") return "58" + digits.slice(1);
+        return "58" + digits;
+      }
+
+      function renderAll() {
+        var store = loadStore();
+        var today = new Date();
+        today.setHours(0, 0, 0, 0);
+        var todayKey = toDateKey(today);
+        var weekEnd = new Date(today.getTime());
+        weekEnd.setDate(today.getDate() + 6);
+        var weekEndKey = toDateKey(weekEnd);
+
+        var active = [];
+        var cancelled = [];
+        var countDay = 0;
+        var countWeek = 0;
+        var clientsMap = {};
+
+        for (var i = 0; i < store.bookings.length; i++) {
+          var b = store.bookings[i];
+          if (b.phoneDigits && !clientsMap[b.phoneDigits]) {
+            clientsMap[b.phoneDigits] = { name: b.name, phone: b.phone, digits: b.phoneDigits };
+          }
+          if (b.status === "activa") {
+            active.push(b);
+            if (b.dateKey === todayKey) countDay++;
+            if (b.dateKey >= todayKey && b.dateKey <= weekEndKey) countWeek++;
+          } else {
+            cancelled.push(b);
+          }
+        }
+
+        document.getElementById("stat-day").textContent = String(countDay);
+        document.getElementById("stat-week").textContent = String(countWeek);
+        document.getElementById("stat-cancelled").textContent = String(cancelled.length);
+
+        var blockedEl = document.getElementById("blocked-list");
+        blockedEl.innerHTML = "";
+        if (store.blockedDates.length === 0) {
+          blockedEl.innerHTML = '<span class="hint">No hay fechas bloqueadas manualmente.</span>';
+        } else {
+          store.blockedDates.sort();
+          for (var j = 0; j < store.blockedDates.length; j++) {
+            (function (dateStr) {
+              var chip = document.createElement("span");
+              chip.className = "chip";
+              chip.textContent = dateStr + " ";
+              var rm = document.createElement("button");
+              rm.type = "button";
+              rm.textContent = "×";
+              rm.addEventListener("click", function () {
+                var current = loadStore();
+                current.blockedDates = current.blockedDates.filter(function (x) {
+                  return x !== dateStr;
+                });
+                saveStore(current);
+                renderAll();
+              });
+              chip.appendChild(rm);
+              blockedEl.appendChild(chip);
+            })(store.blockedDates[j]);
+          }
+        }
+
+        var activeEl = document.getElementById("active-bookings");
+        activeEl.innerHTML = "";
+        if (active.length === 0) {
+          activeEl.innerHTML = '<p class="hint">Aún no hay reservas activas guardadas en este navegador.</p>';
+        } else {
+          for (var k = 0; k < active.length; k++) {
+            (function (item) {
+              var row = document.createElement("div");
+              row.className = "list-item";
+              var info = document.createElement("div");
+              info.innerHTML =
+                "<strong>" + item.dateKey + " · " + item.slotRange + "</strong><br>" +
+                item.name.replace(/[<>]/g, "") + " — " + item.phone.replace(/[<>]/g, "");
+              var wa = document.createElement("a");
+              wa.className = "btn";
+              wa.target = "_blank";
+              wa.rel = "noopener noreferrer";
+              wa.textContent = "Escribir";
+              wa.href = "https://wa.me/" + toIntlPhone(item.phoneDigits);
+              row.appendChild(info);
+              row.appendChild(wa);
+              activeEl.appendChild(row);
+            })(active[k]);
+          }
+        }
+
+        var cancelEl = document.getElementById("cancelled-bookings");
+        cancelEl.innerHTML = "";
+        if (cancelled.length === 0) {
+          cancelEl.innerHTML = '<p class="hint">No hay cancelaciones registradas.</p>';
+        } else {
+          for (var c = 0; c < cancelled.length; c++) {
+            var cb = cancelled[c];
+            var crow = document.createElement("div");
+            crow.className = "list-item";
+            crow.innerHTML =
+              "<div><strong>" + cb.dateKey + " · " + cb.slotRange + "</strong><br>" +
+              cb.name.replace(/[<>]/g, "") + " — " + cb.phone.replace(/[<>]/g, "") + "</div>" +
+              '<span class="badge-cancel">Cancelada (' + (cb.cancelWindow || "anticipada") + ")</span>";
+            cancelEl.appendChild(crow);
+          }
+        }
+
+        var dirEl = document.getElementById("directory-list");
+        dirEl.innerHTML = "";
+        var keys = Object.keys(clientsMap);
+        if (keys.length === 0) {
+          dirEl.innerHTML = '<p class="hint">Cuando los clientes reserven, aparecerán aquí sus teléfonos.</p>';
+        } else {
+          var promoMsg =
+            document.getElementById("promo-text").value.trim() +
+            String.fromCharCode(10) +
+            document.getElementById("promo-link").value.trim();
+
+          for (var m = 0; m < keys.length; m++) {
+            var cli = clientsMap[keys[m]];
+            var drow = document.createElement("div");
+            drow.className = "list-item";
+            drow.innerHTML =
+              "<div><strong>" + cli.name.replace(/[<>]/g, "") + "</strong><br>" +
+              cli.phone.replace(/[<>]/g, "") + "</div>";
+            var actionsWrap = document.createElement("div");
+            actionsWrap.style.display = "flex";
+            actionsWrap.style.gap = "6px";
+            actionsWrap.style.alignItems = "center";
+
+            var sendBtn = document.createElement("a");
+            sendBtn.className = "btn";
+            sendBtn.target = "_blank";
+            sendBtn.rel = "noopener noreferrer";
+            sendBtn.textContent = "Enviar promo";
+            sendBtn.href =
+              "https://wa.me" + toIntlPhone(cli.digits) + "?text=" + encodeURIComponent(promoMsg);
+
+            var delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "btn";
+            delBtn.style.background = "var(--danger)";
+            delBtn.textContent = "Eliminar";
+            (function (targetDigits) {
+              delBtn.addEventListener("click", function () {
+                var current = loadStore();
+                current.bookings = current.bookings.filter(function (entry) {
+                  return entry.phoneDigits !== targetDigits;
+                });
+                saveStore(current);
+                renderAll();
+              });
+            })(cli.digits);
+
+            actionsWrap.appendChild(sendBtn);
+            actionsWrap.appendChild(delBtn);
+            drow.appendChild(actionsWrap);
+            dirEl.appendChild(drow);
+          }
+        }
+      }
+
+      document.getElementById("btn-block-date").addEventListener("click", function () {
+        var val = document.getElementById("block-date-input").value;
+        if (!val) return;
+        var store = loadStore();
+        if (store.blockedDates.indexOf(val) === -1) {
+          store.blockedDates.push(val);
+          saveStore(store);
+        }
+        renderAll();
+      });
+
+      document.getElementById("promo-link").addEventListener("input", renderAll);
+      document.getElementById("promo-text").addEventListener("input", renderAll);
+      window.addEventListener("storage", renderAll);
+
+      var PROFILE_KEY = "richard_barbershop_profile_v1";
+      var PASS_KEY = "richard_barbershop_admin_pass_v1";
+      var BARBER_WA = "584242996911";
+      var pendingPhotoData = null;
+
+      function loadProfile() {
+        try {
+          var raw = window.localStorage.getItem(PROFILE_KEY);
+          return raw ? JSON.parse(raw) : { shopName: "Richard barbershop", photoData: "" };
+        } catch (err) {
+          return { shopName: "Richard barbershop", photoData: "" };
+        }
+      }
+
+      function saveProfile(prof) {
+        try {
+          window.localStorage.setItem(PROFILE_KEY, JSON.stringify(prof));
+        } catch (err) {
+          return;
+        }
+      }
+
+      function buildPassBackupUrl(pass) {
+        var text = [
+          "Respaldo de clave — Panel Richard barbershop:",
+          "Clave actual: " + pass
+        ].join(String.fromCharCode(10));
+        return "https://wa.me" + BARBER_WA + "?text=" + encodeURIComponent(text);
+      }
+
+      function setupAuth() {
+        var savedPass = window.localStorage.getItem(PASS_KEY) || "";
+        var title = document.getElementById("auth-title");
+        var hint = document.getElementById("auth-hint");
+        var input = document.getElementById("auth-input");
+        var errEl = document.getElementById("auth-error");
+        var btn = document.getElementById("auth-submit-btn");
+        var waBtn = document.getElementById("auth-wa-backup");
+
+        if (!savedPass) {
+          title.textContent = "Crear clave del Panel";
+          hint.textContent = "Primera vez: define una clave (mínimo 4 caracteres) para proteger tu panel.";
+          btn.textContent = "Crear clave y entrar";
+        }
+
+        btn.addEventListener("click", function () {
+          errEl.style.display = "none";
+          var val = input.value.trim();
+          var currentPass = window.localStorage.getItem(PASS_KEY) || "";
+
+          if (!currentPass) {
+            if (val.length < 4) {
+              errEl.textContent = "La clave debe tener al menos 4 caracteres.";
+              errEl.style.display = "block";
+              return;
+            }
+            window.localStorage.setItem(PASS_KEY, val);
+            waBtn.href = buildPassBackupUrl(val);
+            waBtn.style.display = "block";
+            document.getElementById("admin-main").style.display = "flex";
+            renderAll();
+            return;
+          }
+
+          if (val !== currentPass) {
+            errEl.textContent = "Clave incorrecta.";
+            errEl.style.display = "block";
+            return;
+          }
+
+          document.getElementById("auth-gate").style.display = "none";
+          document.getElementById("admin-main").style.display = "flex";
+          renderAll();
+        });
+      }
+
+      var currentProf = loadProfile();
+      document.getElementById("profile-name-input").value = currentProf.shopName || "Richard barbershop";
+
+      document.getElementById("profile-photo-input").addEventListener("change", function (e) {
+        var file = e.target.files && e.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          var img = new Image();
+          img.onload = function () {
+            var canvas = document.createElement("canvas");
+            var size = 200;
+            canvas.width = size;
+            canvas.height = size;
+            var ctx = canvas.getContext("2d");
+            var minSide = Math.min(img.width, img.height);
+            var sx = (img.width - minSide) / 2;
+            var sy = (img.height - minSide) / 2;
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+            pendingPhotoData = canvas.toDataURL("image/jpeg", 0.78);
+            document.getElementById("profile-status").textContent = "Foto lista. Pulsa Guardar perfil.";
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById("btn-save-profile").addEventListener("click", function () {
+        var prof = loadProfile();
+        var nameVal = document.getElementById("profile-name-input").value.trim();
+        prof.shopName = nameVal || "Richard barbershop";
+        if (pendingPhotoData !== null) {
+          prof.photoData = pendingPhotoData;
+        }
+        saveProfile(prof);
+        document.getElementById("profile-status").textContent = "Perfil guardado. Recarga index.html para ver el cambio.";
+      });
+
+      document.getElementById("btn-reset-photo").addEventListener("click", function () {
+        var prof = loadProfile();
+        prof.photoData = "";
+        pendingPhotoData = "";
+        saveProfile(prof);
+        document.getElementById("profile-status").textContent = "Foto eliminada; se usa el ícono por defecto.";
+      });
+
+      document.getElementById("btn-change-pass").addEventListener("click", function () {
+        var newPass = document.getElementById("new-pass-input").value.trim();
+        if (newPass.length < 4) return;
+        window.localStorage.setItem(PASS_KEY, newPass);
+        var waChange = document.getElementById("change-pass-wa");
+        waChange.href = buildPassBackupUrl(newPass);
+        waChange.style.display = "block";
+        document.getElementById("new-pass-input").value = "";
+      });
+
+      setupAuth();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
